@@ -213,6 +213,10 @@ type Receiver struct {
 	// It requires Alertmanager >= 0.28.0.
 	// +optional
 	RocketChatConfigs []RocketChatConfig `json:"rocketchatConfigs,omitempty"`
+	// List of Jira configurations
+	// It requires Alertmanager >= 0.28.0
+	// +optional
+	JiraConfigs []JiraConfig `json:"jiraConfigs,omitempty"`
 }
 
 // PagerDutyConfig configures notifications via PagerDuty.
@@ -1128,6 +1132,56 @@ type RocketChatActionConfig struct {
 	// +kubebuilder:validation:MinLength=1
 	// +optional
 	Msg *string `json:"msg,omitempty"`
+}
+
+// JiraConfig configures creation of issues in Jira.
+// It requires Alertmanager >= 0.28.0.
+type JiraConfig struct {
+	// Whether to notify about resolved alerts.
+	// +optional
+	SendResolved *bool `json:"sendResolved,omitempty"`
+	// The URL to send API requests to. The full API path must be included.
+	// Defaults to global specified JIRA API URL.
+	// +optional
+	APIURL *URL `json:"apiURL,omitempty"`
+	// The project key where issues are created.
+	// +optional
+	Project string `json:"project,omitempty"`
+	// Issue summary template
+	// +optional
+	Summary string `json:"summary,omitempty"`
+	// Issue description template.
+	// +optional
+	Description string `json:"description,omitempty"`
+	// Labels to be added to the issue.
+	// +optional
+	Labels []string `json:"labels,omitempty"`
+	// Priority of the issue.
+	// +optional
+	Priority string `json:"priority,omitempty"`
+	// Type of the issue (e.g. Bug).
+	// +optional
+	IssueType string `json:"issueType,omitempty"`
+	// Name of the workflow transition to resolve an issue. The target status must have the category "done".
+	// NOTE: The name of the transition can be localized and depends on the language setting of the service account.
+	// +optional
+	ResolveTransition string `json:"resolveTransition,omitempty"`
+	// Name of the workflow transition to reopen an issue. The target status should not have the category "done".
+	// NOTE: The name of the transition can be localized and depends on the language setting of the service account.
+	// +optional
+	ReopenTransition string `json:"reopenTransition,omitempty"`
+	// If reopen_transition is defined, ignore issues with that resolution.
+	// +optional
+	WontFixResolution string `json:"wontFixResolution,omitempty"`
+	// If reopen_transition is defined, reopen the issue when it is not older than this value (rounded down to the nearest minute).
+	// The resolutiondate field is used to determine the age of the issue.
+	// +kubebuilder:validation:Pattern=`^(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?$`
+	// +optional
+	ReopenDuration string `json:"reopenDuration,omitempty"`
+	// HTTP client configuration.
+	// +optional
+	HTTPConfig *HTTPConfig `json:"httpConfig,omitempty"`
+	// TODO add fields mapping
 }
 
 // InhibitRule defines an inhibition rule that allows to mute alerts when other
